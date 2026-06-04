@@ -7,11 +7,11 @@ compatibility_flags = ["nodejs_compat"]
 directory = "./build"
 binding = "ASSETS"
 
-# Non-secret config. Destination starts as a working inbox; switch to
-# hello@digital3.com.au once that mailbox exists in Fastmail.
+# Non-secret config. digital3.com.au is verified in Resend, so we send from
+# the domain and deliver to hello@ (the mailbox is on Fastmail).
 [vars]
-CONTACT_TO = "chris.whitbread@gmail.com"
-CONTACT_FROM = "Digital3 Website <onboarding@resend.dev>"
+CONTACT_TO = "hello@digital3.com.au"
+CONTACT_FROM = "Digital3 Website <noreply@digital3.com.au>"
 
 # Secrets (NOT stored here — set with `wrangler secret put`):
 #   TURNSTILE_SECRET_KEY   – from the Turnstile widget in the Cloudflare dashboard
