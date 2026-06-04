@@ -14,6 +14,9 @@ mkdir -p build
 # Use awk for portable in-place templating (sed -i differs between BSD/GNU).
 awk -v v="$VERSION" '{ gsub(/\{\{VERSION\}\}/, v); print }' index.html > build/index.html
 
+# Ship the brand assets (favicons, app icons, logo marks) referenced by index.html.
+cp -R assets build/assets
+
 echo "Deploying to Cloudflare..."
 wrangler deploy
 
