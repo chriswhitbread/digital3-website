@@ -1,6 +1,18 @@
 name = "digital3-website"
+main = "worker/index.js"
 compatibility_date = "2025-09-27"
 compatibility_flags = ["nodejs_compat"]
 
 [assets]
 directory = "./build"
+binding = "ASSETS"
+
+# Non-secret config. Destination starts as a working inbox; switch to
+# hello@digital3.com.au once that mailbox exists in Fastmail.
+[vars]
+CONTACT_TO = "chris.whitbread@gmail.com"
+CONTACT_FROM = "Digital3 Website <onboarding@resend.dev>"
+
+# Secrets (NOT stored here — set with `wrangler secret put`):
+#   TURNSTILE_SECRET_KEY   – from the Turnstile widget in the Cloudflare dashboard
+#   RESEND_API_KEY         – from resend.com

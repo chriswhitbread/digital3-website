@@ -29,6 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500;1,6..72,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <style>
 /* Digital3 rebrand · stylesheet
@@ -308,8 +309,11 @@ section { position: relative; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--orange); background: rgba(255,255,255,.07); }
 .field select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A919B' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 15px center; }
 .field select option { color: #16191E; }
+.form .cf-turnstile { min-height: 65px; margin-top: 2px; }
 .form .btn-primary { justify-content: center; margin-top: 6px; }
+.form .btn-primary[disabled] { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
 .form-note { font-size: 13px; color: #2BB673; min-height: 18px; }
+.form-note.error { color: #FF9A5E; }
 @media (max-width: 800px) { .contact-grid { grid-template-columns: 1fr; } }
 
 /* ── Footer ─────────────────────────────────────────── */
@@ -549,6 +553,7 @@ section { position: relative; }
         <label for="message">Message</label>
         <textarea id="message" name="message" placeholder="Tell us a little about your project…"></textarea>
       </div>
+      <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="dark"></div>
       <button class="btn btn-primary" type="submit">Send message <span class="arrow" aria-hidden="true">→</span></button>
       <div class="form-note" id="formNote" role="status" aria-live="polite"></div>
     </form>
@@ -597,13 +602,67 @@ section { position: relative; }
     document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
   }
 
-  // Contact form (prototype)
+  // Contact form: POST to the Worker, which verifies Turnstile and emails the submission.
   const form = document.getElementById('contactForm');
   const note = document.getElementById('formNote');
-  form.addEventListener('submit', (e) => {
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  function setNote(msg, isError) {
+    note.textContent = msg;
+    note.classList.toggle('error', !!isError);
+  }
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    note.textContent = 'Thanks, we’ll be in touch shortly.';
-    form.reset();
+    setNote('', false);
+
+    const el = form.elements;
+    const data = {
+      // Use form.elements[...] — `form.name` would resolve to the form's own
+      // name property, not the <input name="name">.
+      name: el['name'].value.trim(),
+      email: el['email'].value.trim(),
+      area: el['area'].value,
+      message: el['message'].value.trim(),
+      // Turnstile injects a hidden input named "cf-turnstile-response" inside the form
+      token: (el['cf-turnstile-response'] || {}).value || '',
+    };
+
+    if (!data.name || !data.email || !data.message) {
+      setNote('Please add your name, email and a short message.', true);
+      return;
+    }
+    if (!data.token) {
+      setNote('Please complete the spam check above and try again.', true);
+      return;
+    }
+
+    submitBtn.disabled = true;
+    const original = submitBtn.innerHTML;
+    submitBtn.textContent = 'Sending…';
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) {
+        form.reset();
+        if (window.turnstile) window.turnstile.reset();
+        setNote('Thanks, we’ll be in touch shortly.', false);
+      } else {
+        const body = await res.json().catch(() => ({}));
+        setNote(body.error || 'Something went wrong. Please email hello@digital3.com.au.', true);
+        if (window.turnstile) window.turnstile.reset();
+      }
+    } catch (err) {
+      setNote('Network error. Please email hello@digital3.com.au.', true);
+      if (window.turnstile) window.turnstile.reset();
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = original;
+    }
   });
 </script>
 </body>

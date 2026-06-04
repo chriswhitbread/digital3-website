@@ -18,6 +18,14 @@ awk -v v="$VERSION" '{ gsub(/\{\{VERSION\}\}/, v); print }' index.html > build/i
 cp -R assets build/assets
 
 echo "Deploying to Cloudflare..."
+# wrangler's OAuth path can return a spurious "Authentication error [code: 10000]".
+# Pass the existing OAuth token explicitly as an API token, which deploys reliably.
+# (Falls back to plain `wrangler deploy` if the token file isn't found.)
+TOKEN_FILE="$HOME/Library/Preferences/.wrangler/config/default.toml"
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] && [ -f "$TOKEN_FILE" ]; then
+  CLOUDFLARE_API_TOKEN="$(sed -nE 's/^oauth_token = "([^"]+)".*/\1/p' "$TOKEN_FILE")"
+  export CLOUDFLARE_API_TOKEN
+fi
 wrangler deploy
 
 echo "Done. Live at https://digital3.com.au/"
