@@ -16,3 +16,4 @@ CONTACT_FROM = "Digital3 Website <noreply@digital3.com.au>"
 # Secrets (NOT stored here — set with `wrangler secret put`):
 #   TURNSTILE_SECRET_KEY   – from the Turnstile widget in the Cloudflare dashboard
 #   RESEND_API_KEY         – from resend.com
+#   ANTHROPIC_API_KEY      – from console.anthropic.com (powers the chat assistant)
