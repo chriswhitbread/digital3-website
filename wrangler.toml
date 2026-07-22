@@ -7,11 +7,14 @@ compatibility_flags = ["nodejs_compat"]
 directory = "./build"
 binding = "ASSETS"
 
-# Non-secret config. digital3.com.au is verified in Resend, so we send from
-# the domain and deliver to hello@ (the mailbox is on Fastmail).
+# Non-secret config. Delivery goes to hello@ (the mailbox is on Fastmail).
+# CONTACT_FROM sends from nextupai.app because the Resend free plan allows only
+# one verified domain and it's used by nextupai.app (digital3.com.au was dropped
+# from the account — re-adding it needs Resend Pro). Reply-To is always the
+# enquirer, so the From address is cosmetic/internal only.
 [vars]
 CONTACT_TO = "hello@digital3.com.au"
-CONTACT_FROM = "Digital3 Website <noreply@digital3.com.au>"
+CONTACT_FROM = "Digital3 Website <noreply@nextupai.app>"
 
 # Secrets (NOT stored here — set with `wrangler secret put`):
 #   TURNSTILE_SECRET_KEY   – from the Turnstile widget in the Cloudflare dashboard
